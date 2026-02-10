@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Only For You ❤️</title>
+
+<style>
+* { box-sizing: border-box; }
+
+html, body {
+    height: 100%;
+    margin: 0;
+    font-family: 'Segoe UI', sans-serif;
+    overflow: hidden;
+    color: white;
+}
+
+/* BACKGROUND */
+.bg {
+    position: fixed;
+    inset: 0;
+    background: url('us.jpg') center/cover no-repeat;
+    filter: blur(3px) brightness(0.75);
+    transform: scale(1.1);
+    z-index: -2;
+}
+
+.overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.45);
+    z-index: -1;
+}
+
+/* MAIN CARD */
+.card {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: 90%;
+    max-width: 420px;
+    padding: 28px 24px;
+    text-align: center;
+    background: rgba(255,255,255,0.25);
+    backdrop-filter: blur(12px);
+    border-radius: 20px;
+    box-shadow: 0 10px 35px rgba(0,0,0,0.35);
+}
+
+h1 {
+    color: #ff4d6d;
+    font-size: 2rem;
+    margin-bottom: 12px;
+}
+
+p {
+    font-size: 1.1rem;
+    line-height: 1.5;
+}
+
+/* INPUTS & BUTTONS */
+input {
+    width: 100%;
+    padding: 12px;
+    border-radius: 25px;
+    border: none;
+    font-size: 1rem;
+    text-align: center;
+    margin-top: 15px;
+}
+
+button {
+    padding: 12px 26px;
+    font-size: 1.05rem;
+    border-radius: 30px;
+    border: none;
+    cursor: pointer;
+    margin: 8px;
+}
+
+.primary {
+    background: #ff4d6d;
+    color: white;
+}
+
+.secondary {
+    background: white;
+    color: #ff4d6d;
+}
+
+/* POPUP */
+.popup {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 10;
+}
+
+.popup div {
+    background: white;
+    color: #ff4d6d;
+    padding: 30px;
+    border-radius: 20px;
+    text-align: center;
+    font-size: 1.3rem;
+}
+
+/* HEARTS */
+.heart {
+    position: absolute;
+    top: -20px;
+    font-size: 18px;
+    animation: fall linear forwards;
+    user-select: none;
+}
+
+@keyframes fall {
+    to {
+        transform: translateY(110vh) rotate(360deg);
+        opacity: 0;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="bg"></div>
+<div class="overlay"></div>
+<div class="card" id="card"></div>
+
+<audio id="music" loop>
+    <source src="song.mp3" type="audio/mpeg">
+</audio>
+
+<script>
+// ❤️ HEART RAIN
+function createHeart() {
+    const heart = document.createElement("div");
+    heart.className = "heart";
+    heart.innerHTML = ["❤️","💖","💕","💘"][Math.floor(Math.random()*4)];
+    heart.style.left = Math.random() * 100 + "vw";
+    heart.style.fontSize = Math.random() * 18 + 12 + "px";
+    heart.style.animationDuration = Math.random() * 3 + 3 + "s";
+    document.body.appendChild(heart);
+    setTimeout(() => heart.remove(), 6000);
+}
+setInterval(createHeart, 350);
+
+const card = document.getElementById("card");
+
+/*  PASSWORD SCREEN */
+card.innerHTML = `
+<h1>Private 💌</h1>
+<p>Only one person should be here…</p>
+<input type="password" id="pass" placeholder="Enter the password">
+<button class="primary" onclick="checkPass()">Enter ❤️</button>
+`;
+
+function checkPass() {
+    const pass = document.getElementById("pass").value.toLowerCase();
+    if (pass === "27-12-2023") {   // 🔴 CHANGE THIS
+        startCountdown();
+    } else {
+        alert("Not quite 😏");
+    }
+}
+
+/* ❓ QUESTIONS */
+const questions = [
+    { q: "Where did we had our first date?", a: "amazonia mall" },
+    { q: "What is 'OUR' song?", a: "golden anniversary" },
+    { q: "What will be the name of our first son?", a: "jamaul" },
+    { q: "What is my favourite part of your body?", a: "eyes" },
+    { q: "Would i still love you if you were a worm?", a: "you love me just the way i am" }
+];
+
+let current = 0;
+
+/* ⏳ 3-SECOND COUNTDOWN */
+function startCountdown() {
+    let count = 3;
+    card.innerHTML = `<h1>${count}</h1><p>Get ready…</p>`;
+    const timer = setInterval(() => {
+        count--;
+        if (count === 0) {
+            clearInterval(timer);
+            showQuestion();
+        } else {
+            card.innerHTML = `<h1>${count}</h1><p>Get ready…</p>`;
+        }
+    }, 1000);
+}
+
+/* ❓ SHOW QUESTION */
+function showQuestion() {
+    card.innerHTML = `
+        <h1>Question ${current + 1}</h1>
+        <p>${questions[current].q}</p>
+        <input id="answer" placeholder="Type your answer">
+        <button class="primary" onclick="checkAnswer()">Submit</button>
+    `;
+}
+
+/* ✅ CHECK ANSWER */
+function checkAnswer() {
+    const userAnswer = document.getElementById("answer").value.toLowerCase().trim();
+    if (userAnswer === questions[current].a) {
+        showPopup("Correct! 💖");
+    } else {
+        alert("Try again 😌");
+    }
+}
+
+/* 🎉 CORRECT POPUP */
+function showPopup(text) {
+    const popup = document.createElement("div");
+    popup.className = "popup";
+    popup.innerHTML = `<div>${text}</div>`;
+    document.body.appendChild(popup);
+
+    setTimeout(() => {
+        popup.remove();
+        current++;
+        if (current < questions.length) {
+            startCountdown();
+        } else {
+            congratulations();
+        }
+    }, 1500);
+}
+
+/* 🎊 CONGRATS SCREEN */
+function congratulations() {
+    let count = 5;
+    card.innerHTML = `
+        <h1>Congratulations 🎉</h1>
+        <p>You got everything right ❤️<br>Something special is coming…</p>
+        <h1>${count}</h1>
+    `;
+    const timer = setInterval(() => {
+        count--;
+        if (count === 0) {
+            clearInterval(timer);
+            proposal();
+        } else {
+            card.innerHTML = `
+                <h1>Congratulations 🎉</h1>
+                <p>You got everything right ❤️<br>Something special is coming…</p>
+                <h1>${count}</h1>
+            `;
+        }
+    }, 1000);
+}
+
+/* 💍 FINAL PROPOSAL */
+function proposal() {
+    document.getElementById("music").play();
+    card.innerHTML = `
+        <h1>Will you be my Valentine? 💍❤️</h1>
+        <p>I made all of this just for you 🥹💕</p>
+        <button class="primary" onclick="yes()">YES 💖</button>
+        <button class="secondary" id="noBtn">No 🙄</button>
+    `;
+
+    const noBtn = document.getElementById("noBtn");
+
+    function moveNo() {
+        const x = Math.random() * (window.innerWidth - 100);
+        const y = Math.random() * (window.innerHeight - 100);
+        noBtn.style.position = "absolute";
+        noBtn.style.left = x + "px";
+        noBtn.style.top = y + "px";
+    }
+
+    noBtn.addEventListener("mouseover", moveNo);
+    noBtn.addEventListener("touchstart", moveNo);
+}
+
+/* 💖 YES END */
+function yes() {
+    card.innerHTML = `
+        <h1>YAYYYY 💖</h1>
+        <p>You just made me the happiest person ever 🥹❤️</p>
+    `;
+}
+</script>
+
+</body>
+</html>
